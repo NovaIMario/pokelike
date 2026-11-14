@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Wildling Tales</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #1b1d2a; color: #eee; font-family: 'Press Start 2P', monospace; }
+  body { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; gap: 12px; padding: 8px; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+  #wrap { position: relative; }
+  #stage { position: absolute; left: 0; top: 0; width: 640px; height: 480px; transform-origin: 0 0; overflow: hidden; border-radius: 8px; box-shadow: 0 10px 40px #0009; background: #000; }
+  canvas { display: block; }
+  #dialog { position: absolute; left: 8px; right: 8px; bottom: 8px; height: 104px; background: #fffdf3; color: #222; border: 4px solid #333; border-radius: 10px; padding: 13px 16px; font-size: 11px; line-height: 1.95; white-space: pre-line; display: none; box-shadow: inset 0 0 0 3px #e2d6ab; }
+  #dialog.show { display: block; }
+  #darrow { position: absolute; right: 14px; bottom: 8px; font-size: 10px; animation: bob .5s infinite alternate; }
+  @keyframes bob { to { transform: translateY(3px); } }
+  #menu { position: absolute; right: 8px; bottom: 8px; background: #fffdf3; color: #222; border: 4px solid #333; border-radius: 10px; padding: 6px; font-size: 11px; display: none; min-width: 210px; max-height: 464px; overflow-y: auto; z-index: 2; box-shadow: inset 0 0 0 3px #e2d6ab; }
+  #menu.show { display: grid; }
+  #menu.cols2 { grid-template-columns: 1fr 1fr; min-width: 300px; height: 104px; align-content: center; }
+  #menu.wide { left: 8px; }
+  #menu.mid { bottom: 120px; }
+  .opt { padding: 8px 10px 8px 24px; position: relative; cursor: pointer; border-radius: 6px; white-space: nowrap; }
+  .opt.sel { background: #f0e4b8; }
+  .opt.sel::before { content: '▶'; position: absolute; left: 7px; }
+  .opt.dis { color: #aaa; }
+  .opt small { display: block; font-size: 8px; color: #666; margin-top: 5px; }
+  .tag { display: inline-block; padding: 2px 4px; border-radius: 3px; color: #fff; font-size: 7px; margin-right: 6px; vertical-align: 2px; text-shadow: 0 1px 0 #0005; }
+  .mtitle { grid-column: 1 / -1; font-size: 8px; color: #776; padding: 6px 8px 8px; border-bottom: 2px dashed #e2d6ab; margin-bottom: 4px; }
+  #help { font-size: 9px; color: #99a; text-align: center; line-height: 2; margin: 0; }
+  #pad { display: none; width: 100%; max-width: 640px; justify-content: space-between; align-items: center; padding: 0 12px; }
+  .dpad { display: grid; grid-template-columns: repeat(3, 54px); grid-template-rows: repeat(3, 54px); gap: 4px; }
+  .pb { background: #3a3d55; border: none; color: #fff; border-radius: 10px; font: inherit; font-size: 14px; touch-action: none; }
+  .pb:active { background: #5a5e80; }
+  .ab { display: flex; gap: 16px; }
+  .ab .pb { width: 64px; height: 64px; border-radius: 50%; }
+  @media (pointer: coarse) { #pad { display: flex; } #help { display: none; } }
+</style>
+</head>
+<body>
+  <div id="wrap">
+    <div id="stage">
+      <canvas id="game" width="640" height="480"></canvas>
+      <div id="dialog"><div id="dtext"></div><div id="darrow">▼</div></div>
+      <div id="menu"></div>
+    </div>
+  </div>
+  <p id="help">Arrows / WASD: move &nbsp;·&nbsp; Z / Enter / Space: talk, confirm &nbsp;·&nbsp; X / Esc: menu, back</p>
+  <div id="pad">
+    <div class="dpad">
+      <span></span><button class="pb" data-k="up">▲</button><span></span>
+      <button class="pb" data-k="left">◀</button><span></span><button class="pb" data-k="right">▶</button>
+      <span></span><button class="pb" data-k="down">▼</button><span></span>
+    </div>
+    <div class="ab"><button class="pb" data-k="b">B</button><button class="pb" data-k="a">A</button></div>
+  </div>
+  <script src="data.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
