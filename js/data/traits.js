@@ -1,0 +1,22 @@
+// Passive traits. The battle engine (core/battle.js) implements what each one does.
+export const TRAITS = {
+  kindle:    { name: 'Kindle', desc: 'Fire moves hit 1.5x harder when HP is at a third or less.' },
+  wildbloom: { name: 'Wildbloom', desc: 'Grass moves hit 1.5x harder when HP is at a third or less.' },
+  riptide:   { name: 'Riptide', desc: 'Water moves hit 1.5x harder when HP is at a third or less.' },
+  staticcoat:{ name: 'Static Coat', desc: 'A foe that hits it may be paralysed (25%).' },
+  spines:    { name: 'Toxic Spines', desc: 'A foe that hits it may be poisoned (25%).' },
+  menace:    { name: 'Menace', desc: "Lowers the foe's Attack when it enters battle." },
+  thickfur:  { name: 'Thick Fur', desc: 'Takes half damage from Fire and Frost moves.' },
+  regrowth:  { name: 'Regrowth', desc: 'Restores 1/16 of max HP at the end of each turn.' },
+  bedrock:   { name: 'Bedrock', desc: 'Survives any single hit from full HP with 1 HP left.' },
+  grit:      { name: 'Grit', desc: 'Attack is 1.5x while it has a status problem, and burns do not weaken it.' },
+  molt:      { name: 'Molt', desc: 'May shed a status problem at the end of each turn (30%).' },
+  wakeful:   { name: 'Wakeful', desc: 'Cannot fall asleep.' },
+  heatsink:  { name: 'Heat Sink', desc: 'Fire moves heal it by a quarter of max HP instead of hurting it.' },
+  conductor: { name: 'Conductor', desc: 'Electric moves heal it by a quarter of max HP instead of hurting it.' },
+  sponge:    { name: 'Sponge', desc: 'Water moves heal it by a quarter of max HP instead of hurting it.' },
+  adrenaline:{ name: 'Adrenaline', desc: 'Speed is 1.5x when HP is at half or less.' },
+  sharpeyes: { name: 'Sharp Eyes', desc: 'Lands critical hits more often.' },
+  lucky:     { name: 'Lucky Streak', desc: "Doubles the chance of its moves' side effects." },
+  prismveil: { name: 'Prism Veil', desc: 'Takes half damage while at full HP.' },
+};
