@@ -11,7 +11,7 @@ import { G, nm, markSeen, markCaught, addMon, takeItem } from './state.js';
 import { say, prompt, choose, ask, sleep, tween, easeOut, easeIn, typeTag } from '../ui.js';
 import { playMusic, sfx, moveSound, cry, jingle } from '../audio.js';
 import { drawCreature } from '../render/creatures.js';
-import { drawPerson, drawOrb, PLAYER_LOOKS } from '../render/people.js';
+import { drawPerson, drawOrb, ORB_TINT, PLAYER_LOOKS } from '../render/people.js';
 import { burst, aura, screenFx, drawFx, clearFx } from '../render/fx.js';
 import { ell, rr, text, panel, W, H } from '../render/gfx.js';
 import { pickFromParty, battleBag } from './menus.js';
@@ -20,7 +20,7 @@ const FOE = { x: 468, y: 214, s: 50 };
 const ME = { x: 168, y: 356, s: 64 };
 const STAT_NAME = { atk: 'Attack', def: 'Defense', spd: 'Speed' };
 const STATUS_COL = { brn: '#e8643a', psn: '#a33ea1', par: '#d8a810', slp: '#7a7a96', frz: '#3fb0c0' };
-const INFLICT = { brn: 'was burned', psn: 'was poisoned', par: 'is paralysed! It may be unable to move', slp: 'fell asleep', frz: 'was frozen solid' };
+const INFLICT = { brn: 'caught a burn', psn: 'is poisoned', par: 'is paralysed and may lock up', slp: 'dozed off', frz: 'is frozen in ice' };
 const STATUS_WORD = { brn: 'burn', psn: 'poison', par: 'paralysis', slp: 'sleep', frz: 'ice' };
 
 let B = null;
@@ -89,11 +89,11 @@ async function intro() {
     await tween(700, p => { a.e.dx = -340 * (1 - p); a.me.x = 260 * (1 - p); a.intro = 1 - p; }, easeOut);
     cry(e.sp);
     a.boxE = 1;
-    await say(B.legend ? `The legendary ${nm(e)} appeared!` : `A wild ${nm(e)} appeared!`);
+    await say(B.legend ? `The legendary ${nm(e)} rises to meet you!` : `A wild ${nm(e)} leaps out!`);
   } else {
     a.trainer.show = true; a.trainer.x = -340;
     await tween(700, p => { a.trainer.x = -340 * (1 - p); a.me.x = 260 * (1 - p); a.intro = 1 - p; }, easeOut);
-    await say(`${B.name} wants to battle!`);
+    await say(`${B.name} challenges you!`);
     await tween(400, p => { a.trainer.x = 300 * p; }, easeIn);
     a.trainer.show = false;
     await sendFoe(0);
@@ -118,7 +118,7 @@ async function sendFoe(i) {
   await tween(260, p => { a.e.scale = p; });
   a.e.white = false; a.orb = null; a.boxE = 1;
   cry(e.sp);
-  await say(`${B.name} sent out ${nm(e)}!`, { auto: 800 });
+  await say(`${B.name} calls on ${nm(e)}!`, { auto: 800 });
 }
 
 async function sendPlayer(i) {
@@ -126,7 +126,7 @@ async function sendPlayer(i) {
   B.pi = i; B.field.p = p; disp.set(p, p.hp); B.xp = xpFrac(p);
   B.part[B.fi] ||= new Set();
   B.part[B.fi].add(p.uid);
-  await say(`Go! ${nm(p)}!`, { auto: 500 });
+  await say(`You're up, ${nm(p)}!`, { auto: 500 });
   a.orb = { x: 40, y: 330, r: 10, open: 0 };
   sfx('throw');
   await tween(320, q => { a.orb.x = 40 + (ME.x - 40) * q; a.orb.y = 330 - Math.sin(q * Math.PI) * 70 - 20 * q; });
@@ -139,7 +139,7 @@ async function sendPlayer(i) {
 
 async function withdraw(k) {
   const a = B.a[k], m = side(k);
-  if (k === 'p') await say(`${nm(m)}, come back!`, { auto: 500 });
+  if (k === 'p') await say(`${nm(m)}, take a breather!`, { auto: 500 });
   a.white = true;
   await tween(240, q => { a.scale = 1 - q; });
   a.hide = true; a.white = false; a.scale = 1;
@@ -167,7 +167,7 @@ async function chooseAction() {
       const i = await pickFromParty({ title: 'Switch to which Wildling?', action: 'SWITCH', battle: true, check: m => (m.hp <= 0 ? `${nm(m)} has no energy left to battle!` : m === p ? `${nm(m)} is already battling!` : null) });
       if (i >= 0) return { kind: 'switch', idx: i };
     } else if (c === 3) {
-      if (!B.canRun) { await say("No! There's no running from a trainer battle!"); continue; }
+      if (!B.canRun) { await say("You can't walk away from a trainer battle!"); continue; }
       return { kind: 'run' };
     }
   }
@@ -185,13 +185,13 @@ async function chooseMove() {
   };
   const opts = p.moves.map(mv => {
     const M = MOVES[mv.id];
-    return { label: `${typeTag(M.type)}${M.name}`, sub: `PP ${mv.pp}/${M.pp} · ${hint(M)}`, disabled: mv.pp <= 0 };
+    return { label: `${typeTag(M.type)}${M.name}`, sub: `Uses ${mv.pp}/${M.pp} · ${hint(M)}`, disabled: mv.pp <= 0 };
   });
   for (;;) {
     prompt('');
     const c = await choose(opts, { cols: 2, at: 'bottom', start: B.lastMove });
     if (c < 0) return null;
-    if (p.moves[c].pp <= 0) { await say("There's no PP left for this move!"); continue; }
+    if (p.moves[c].pp <= 0) { await say('That move has no uses left!'); continue; }
     B.lastMove = c;
     return p.moves[c].id;
   }
@@ -202,8 +202,8 @@ async function doTurn(act) {
   if (act.kind === 'run') {
     B.runTries++;
     const chance = Math.min(1, R.runChance(f.p, f.e) + (B.runTries - 1) * 0.15);
-    if (rng() < chance) { sfx('run'); await say('Got away safely!'); return 'run'; }
-    await say("Couldn't get away!");
+    if (rng() < chance) { sfx('run'); await say('You slipped away!'); return 'run'; }
+    await say("It cut you off. There's no escape!");
   } else if (act.kind === 'switch') {
     await withdraw('p');
     await sendPlayer(act.idx);
@@ -250,7 +250,7 @@ async function foeDecide() {
     if (B.skill >= 2 && f.p.hp > 0) {
       const to = R.pickSwitch(B.team, B.fi, f.p, rng);
       if (to >= 0) {
-        await say(`${B.name} withdrew ${nm(e)}!`, { auto: 600 });
+        await say(`${B.name} calls ${nm(e)} back!`, { auto: 600 });
         await withdraw('e');
         await sendFoe(to);
         await play(R.onEntry(f, 'e'));
@@ -309,7 +309,7 @@ async function gainXp(m, amt) {
     if (active) { disp.set(m, m.hp); B.xp = 0; }
     jingle('levelup');
     B.statPanel = { m, old };
-    await say(`${nm(m)} grew to Lv. ${m.level}!`);
+    await say(`${nm(m)} reached Lv. ${m.level}!`);
     B.statPanel = null;
     for (const id of learned) await learnMove(m, id);
     if (evolutionFor(m)) B.evolve.add(m);
@@ -324,16 +324,16 @@ export async function learnMove(m, id) {
   if (r === 'known') return;
   if (r === 'learned') { jingle('item'); await say(`${nm(m)} learned ${mv.name}!`); return; }
   for (;;) {
-    await say(`${nm(m)} wants to learn ${mv.name}, but it already knows four moves.`);
+    await say(`${nm(m)} could learn ${mv.name}, but it can only keep four moves.`);
     if (await ask(`Forget a move to make room for ${mv.name}?`)) {
       prompt(`Which move should ${nm(m)} forget?`);
-      const c = await choose(m.moves.map(x => { const M = MOVES[x.id]; return { label: typeTag(M.type) + M.name, sub: `${M.pow ? 'POW ' + M.pow : 'STATUS'} · PP ${M.pp}` }; }), { at: 'right' });
+      const c = await choose(m.moves.map(x => { const M = MOVES[x.id]; return { label: typeTag(M.type) + M.name, sub: `${M.pow ? 'POW ' + M.pow : 'STATUS'} · ${M.pp} uses` }; }), { at: 'right' });
       if (c >= 0) {
         const old = MOVES[m.moves[c].id].name;
         replaceMove(m, c, id);
-        await say(`1, 2 and... Poof! ${nm(m)} forgot ${old}.`);
+        await say(`${nm(m)} let go of ${old}...`);
         jingle('item');
-        await say(`And... ${nm(m)} learned ${mv.name}!`);
+        await say(`...and learned ${mv.name} in its place!`);
         return;
       }
     }
@@ -367,7 +367,7 @@ async function throwOrb(id) {
   const a = B.a, e = B.field.e, it = ITEMS[id];
   takeItem(id);
   await say(`You threw a ${it.name}!`, { auto: 400 });
-  const tint = id === 'primeorb' ? '#f0c030' : id === 'greatorb' ? '#3a7ae0' : '#e04848';
+  const tint = id === 'primeorb' ? '#f0c030' : id === 'greatorb' ? '#3a7ae0' : ORB_TINT;
   a.orb = { x: 60, y: 360, r: 10, open: 0, tint, rot: 0 };
   sfx('throw');
   await tween(520, q => { a.orb.x = 60 + (FOE.x - 60) * q; a.orb.y = 360 - (360 - (FOE.y - 50)) * q - Math.sin(q * Math.PI) * 120; a.orb.rot = q * 12; });
@@ -388,9 +388,9 @@ async function throwOrb(id) {
     aura(a.orb.x, a.orb.y, 'sparkle');
     a.orb.dark = true;
     await jingle('caught');
-    await say(`Gotcha! ${nm(e)} was caught!`);
+    await say(`Caught it! ${nm(e)} settles into the orb.`);
     G.S.stats.caught++;
-    if (markCaught(e.sp)) await say(`${nm(e)}'s data was added to the Field Guide.`);
+    if (markCaught(e.sp)) await say(`${nm(e)} now has its own page in your Field Guide.`);
     B.part[B.fi] ||= new Set();
     await awardXp();
     a.orb = null;
@@ -404,7 +404,7 @@ async function throwOrb(id) {
   a.e.hide = false;
   await tween(250, q => { a.e.scale = q; a.e.dy = 0; });
   a.e.white = false; a.orb = null;
-  await say(['Oh no! It burst right out!', 'Rats! It broke free!', 'Argh! It almost stayed in!', 'So close! It slipped out at the last second!'][shakes]);
+  await say(['It burst straight back out!', 'It wriggled free!', 'It nearly settled... then popped out!', 'It slipped out at the very last moment!'][shakes]);
   return null;
 }
 
@@ -415,9 +415,9 @@ async function outro() {
     a.trainer.show = true; a.trainer.x = 300;
     await tween(500, p => { a.trainer.x = 300 * (1 - p); }, easeOut);
     if (B.loseText) await say(B.loseText);
-    if (B.prize) { S.money += B.prize; sfx('coin'); await say(`You got ₽${B.prize} for winning!`); }
+    if (B.prize) { S.money += B.prize; sfx('coin'); await say(`You earned $${B.prize} for winning.`); }
   } else if (B.outcome === 'lose') {
-    await say('You have no Wildlings left that can fight!');
+    await say('None of your Wildlings can fight on!');
   }
 }
 
@@ -467,16 +467,16 @@ async function playEvent(e) {
       await hpTo(m);
       await flash;
       B.a[k].shake = 0;
-      if (e.crit) await say('A critical hit!', { auto: 600 });
+      if (e.crit) await say('A critical strike!', { auto: 600 });
       break;
     }
     case 'hits': await say(`It hit ${e.n} time${e.n === 1 ? '' : 's'}!`, { auto: 700 }); break;
     case 'eff':
-      if (e.eff > 1) await say("It's super effective!", { auto: 700 });
-      else if (e.eff < 1) await say("It's not very effective...", { auto: 700 });
+      if (e.eff > 1) await say('It hits a weak spot!', { auto: 700 });
+      else if (e.eff < 1) await say('It barely leaves a mark...', { auto: 700 });
       break;
-    case 'miss': await say(`${Who(k)}'s attack missed!`, { auto: 700 }); break;
-    case 'fail': await say('But it failed!', { auto: 700 }); break;
+    case 'miss': await say(`${Who(k)} missed!`, { auto: 700 }); break;
+    case 'fail': await say('Nothing happened!', { auto: 700 }); break;
     case 'cant': {
       if (e.why === 'slp') aura(pos(k).x, pos(k).y, 'slp');
       if (e.why === 'par') aura(pos(k).x, pos(k).y, 'par');
@@ -490,14 +490,14 @@ async function playEvent(e) {
     case 'drain': aura(pos(k).x, pos(k).y - 30, 'heal'); await hpTo(m); await say(`${Who(k)} drained some energy!`, { auto: 700 }); break;
     case 'recoil': sfx('weakhit'); B.a[k].shake = 1; await hpTo(m); B.a[k].shake = 0; await say(`${Who(k)} is hit with recoil!`, { auto: 700 }); break;
     case 'heal': sfx('heal'); aura(pos(k).x, pos(k).y - 30, 'heal'); await hpTo(m); await say(`${Who(k)} ${e.amount <= m.maxhp / 8 ? 'restored a little HP.' : 'restored its HP!'}`, { auto: 700 }); break;
-    case 'rest': sfx('heal'); aura(pos(k).x, pos(k).y, 'slp'); await hpTo(m); await say(`${Who(k)} slept and became healthy!`, { auto: 800 }); break;
+    case 'rest': sfx('heal'); aura(pos(k).x, pos(k).y, 'slp'); await hpTo(m); await say(`${Who(k)} took a nap and woke up good as new!`, { auto: 800 }); break;
     case 'stat': {
       if (e.ok) {
         sfx(e.delta > 0 ? 'statup' : 'statdown');
         aura(pos(k).x, pos(k).y - 20, e.delta > 0 ? 'up' : 'down');
-        const how = e.delta > 0 ? (e.delta > 1 ? 'rose sharply' : 'rose') : (e.delta < -1 ? 'harshly fell' : 'fell');
+        const how = e.delta > 0 ? (e.delta > 1 ? 'shot up' : 'went up') : (e.delta < -1 ? 'plummeted' : 'dropped');
         await say(`${Who(k)}'s ${STAT_NAME[e.stat]} ${how}!`, { auto: 800 });
-      } else await say(`${Who(k)}'s ${STAT_NAME[e.stat]} won't go any ${e.delta > 0 ? 'higher' : 'lower'}!`, { auto: 800 });
+      } else await say(`${Who(k)}'s ${STAT_NAME[e.stat]} can't go any ${e.delta > 0 ? 'higher' : 'lower'}!`, { auto: 800 });
       break;
     }
     case 'status':
@@ -505,16 +505,16 @@ async function playEvent(e) {
       await say(`${Who(k)} ${INFLICT[e.status]}!`, { auto: 900 });
       break;
     case 'statusFail':
-      if (e.why === 'immune') await say(`It doesn't affect ${who(k)}...`, { auto: 800 });
+      if (e.why === 'immune') await say(`${Who(k)} is completely unaffected!`, { auto: 800 });
       else if (e.why === 'wakeful') { popTrait(k, 'wakeful'); await say(`${Who(k)} stays wide awake!`, { auto: 800 }); }
-      else await say('But it failed!', { auto: 700 });
+      else await say('Nothing happened!', { auto: 700 });
       break;
     case 'trait': popTrait(k, e.trait); await sleep(700); break;
-    case 'noEffect': await say(`It doesn't affect ${who(k)}...`, { auto: 800 }); break;
+    case 'noEffect': await say(`${Who(k)} is completely unaffected!`, { auto: 800 }); break;
     case 'statusDmg':
       aura(pos(k).x, pos(k).y - 20, e.status); sfx('weakhit');
       await hpTo(m);
-      await say(`${Who(k)} is hurt by its ${STATUS_WORD[e.status]}!`, { auto: 800 });
+      await say(`${Who(k)} suffers from its ${STATUS_WORD[e.status]}!`, { auto: 800 });
       break;
     case 'cure': await say(`${Who(k)} shook off its ${STATUS_WORD[e.status]}!`, { auto: 800 }); break;
     case 'faint': {

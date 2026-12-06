@@ -206,7 +206,7 @@ function drawSummary(c, t, m, page, idx, n) {
       const M = MOVES[mv.id], y = 70 + i * 88;
       typePill(c, M.type, rx, y);
       text(c, M.name, rx + 90, y + 13, { size: 10 });
-      text(c, `PP ${mv.pp}/${M.pp}   POW ${M.pow || '-'}   ACC ${M.acc == null ? '-' : M.acc}`, rx, y + 36, { size: 7, color: '#6a5a3a' });
+      text(c, `USES ${mv.pp}/${M.pp}   POW ${M.pow || '-'}   ACC ${M.acc == null ? '-' : M.acc}`, rx, y + 36, { size: 7, color: '#6a5a3a' });
       wrap(c, M.desc || '', rx, y + 54, 296, 14, { size: 7, color: '#3a3a3a' });
     });
   }
@@ -245,7 +245,7 @@ export async function bagMenu() {
     const ids = BAG_ORDER.filter(id => itemCount(id) > 0);
     if (!ids.length) { await say('Your bag is empty.'); return; }
     hideDlg();
-    const c = await choose(ids.map(itemOpt), { at: 'bag', title: `BAG · ₽${G.S.money}`, start });
+    const c = await choose(ids.map(itemOpt), { at: 'bag', title: `BAG · $${G.S.money}`, start });
     if (c < 0) return;
     start = c;
     const id = ids[c], it = ITEMS[id];
@@ -280,7 +280,7 @@ export async function battleBag(B) {
     if (c < 0) return null;
     const id = ids[c], it = ITEMS[id];
     if (it.kind === 'orb') {
-      if (!B.wild) { await say("The trainer blocked the orb! Don't be a thief!"); continue; }
+      if (!B.wild) { await say("The trainer knocks the orb aside. That Wildling isn't yours to take!"); continue; }
       return { kind: 'orb', id };
     }
     const i = await pickFromParty({ title: `Use the ${it.name} on which Wildling?`, action: 'USE', check: m => itemProblem(it, m) });
@@ -372,7 +372,7 @@ function drawCard(c, t) {
   c.fillStyle = '#fffbe8'; rr(c, 52, 52, 536, 376, 12); c.fill();
   text(c, 'TRAINER CARD', 70, 86, { size: 12, color: '#3a6ad0' });
   c.save(); c.translate(470, 210); c.scale(4, 4); drawPerson(c, -16, -30, 'down', PLAYER_LOOKS[S.look || 0], 0); c.restore();
-  const rows = [['NAME', S.name], ['MONEY', '₽' + S.money], ['FIELD GUIDE', `${caughtCount()} caught, ${seenCount()} seen`], ['PLAY TIME', fmtTime(S.playMs)], ['BATTLES', String(S.stats.battles)], ['STEPS', String(S.stats.steps)]];
+  const rows = [['NAME', S.name], ['MONEY', '$' + S.money], ['FIELD GUIDE', `${caughtCount()} caught, ${seenCount()} seen`], ['PLAY TIME', fmtTime(S.playMs)], ['BATTLES', String(S.stats.battles)], ['STEPS', String(S.stats.steps)]];
   rows.forEach(([k, v], i) => { text(c, k, 70, 126 + i * 34, { size: 8, color: '#8a7a5a' }); text(c, v, 70, 142 + i * 34, { size: 10 }); });
   text(c, 'BADGES', 70, 360, { size: 8, color: '#8a7a5a' });
   BADGES.forEach((b, i) => { drawBadge(c, i, 100 + i * 70, 396, !!S.flags[b.id]); });
@@ -470,27 +470,27 @@ export async function storageMenu() {
 export async function shopMenu(stock) {
   const S = G.S;
   for (;;) {
-    prompt(`Welcome! How may I help you? (You have ₽${S.money})`);
+    prompt(`Welcome! How may I help you? (You have $${S.money})`);
     const c = await choose(['BUY', 'SELL', 'SEE YA!'], { at: 'tr', width: 200 });
-    if (c < 0 || c === 2) { await say('Please come again!'); return; }
+    if (c < 0 || c === 2) { await say('Come back any time!'); return; }
     if (c === 0) {
       let start = 0;
       for (;;) {
         hideDlg();
-        const i = await choose(stock.map(id => ({ label: `${ITEMS[id].name}<span class="qty">₽${ITEMS[id].price}</span>`, sub: ITEMS[id].desc })), { at: 'bag', title: `BUY · you have ₽${S.money}`, start });
+        const i = await choose(stock.map(id => ({ label: `${ITEMS[id].name}<span class="qty">$${ITEMS[id].price}</span>`, sub: ITEMS[id].desc })), { at: 'bag', title: `BUY · you have $${S.money}`, start });
         if (i < 0) break;
         start = i;
         const id = stock[i], price = ITEMS[id].price;
         const max = Math.min(99, Math.floor(S.money / price));
         if (max < 1) { await say("You don't have enough money for that."); continue; }
-        const n = await pickNumber(max, k => `×${k}  ₽${k * price}`);
+        const n = await pickNumber(max, k => `×${k}  $${k * price}`);
         if (!n) continue;
-        if (!(await ask(`${itemName(id, n)}, ×${n}? That will be ₽${n * price}.`))) continue;
+        if (!(await ask(`${itemName(id, n)}, ×${n}? That will be $${n * price}.`))) continue;
         S.money -= n * price;
         addItem(id, n);
         sfx('coin');
-        await say('Here you go! Thank you!');
-        if (id === 'orb' && n >= 10) { addItem('orb', 1); await say("You bought ten, so here's an extra Capture Orb on the house!"); }
+        await say('There you go. Good luck out there!');
+        if (id === 'orb' && n >= 10) { addItem('orb', 1); await say('Ten orbs! Have one more on the house.'); }
       }
     } else {
       let start = 0;
@@ -498,17 +498,17 @@ export async function shopMenu(stock) {
         const ids = BAG_ORDER.filter(id => itemCount(id) > 0 && ITEMS[id].price);
         if (!ids.length) { await say('You have nothing to sell.'); break; }
         hideDlg();
-        const i = await choose(ids.map(id => ({ label: `${ITEMS[id].name}<span class="qty">×${itemCount(id)}</span>`, sub: `Sells for ₽${Math.floor(ITEMS[id].price / 2)} each` })), { at: 'bag', title: `SELL · you have ₽${S.money}`, start });
+        const i = await choose(ids.map(id => ({ label: `${ITEMS[id].name}<span class="qty">×${itemCount(id)}</span>`, sub: `Sells for $${Math.floor(ITEMS[id].price / 2)} each` })), { at: 'bag', title: `SELL · you have $${S.money}`, start });
         if (i < 0) break;
         start = i;
         const id = ids[i], each = Math.floor(ITEMS[id].price / 2);
-        const n = await pickNumber(itemCount(id), k => `×${k}  ₽${k * each}`);
+        const n = await pickNumber(itemCount(id), k => `×${k}  $${k * each}`);
         if (!n) continue;
-        if (!(await ask(`I can pay ₽${n * each} for that. OK?`))) continue;
+        if (!(await ask(`I'll give you $${n * each} for that. Deal?`))) continue;
         takeItem(id, n);
         S.money += n * each;
         sfx('coin');
-        await say(`Turned over the ${itemName(id, n)} and received ₽${n * each}.`);
+        await say(`Sold the ${itemName(id, n)} for $${n * each}.`);
       }
     }
   }

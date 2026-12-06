@@ -117,22 +117,23 @@ export async function newGame() {
   playMusic('home');
   await tween(500, p => { G.fade.a = 1 - p; });
   G.fade.a = 0;
-  await say('Hello there! Welcome to the world of Wildlings!');
-  await say('My name is Hazel. People around here call me the Wildling Professor.');
+  await say('Ah, there you are! Come in, come in.');
+  await say("I'm Hazel. I run the field station here in Mapleford.");
   INTRO.mon = 'nibbly';
   cry('nibbly');
-  await say('This world is home to creatures called Wildlings. Some people battle with them. Others just keep them as friends.');
-  await say('I study them: where they live, how they grow, and how they change.');
+  await say('This is Nibbly. Out past the hedgerows live hundreds of creatures like it. We call them Wildlings.');
+  await say('Some people train them for the Trial Halls. Some just like the company.');
+  await say('Me? I follow them around with a notebook: where they live, what they eat, how they change.');
   INTRO.mon = null;
   INTRO.player = true;
-  await say("Now, tell me a little about yourself. What's your name?");
+  await say('But enough about me. What should I call you?');
   S.name = await pickName();
-  await say(`Right! So your name is ${S.name}. And how do you like to dress for an adventure?`, { wait: false });
+  await say(`${S.name}. A good name for an explorer! And what do you wear when you head out?`, { wait: false });
   const looks = ['RED CAP', 'GREEN DRESS', 'BLUE JACKET'];
   S.look = Math.max(0, await choose(looks, { at: 'tr', width: 230, cancel: false, onSel: i => { INTRO.look = i; } }));
   INTRO.look = S.look;
-  await say(`${S.name}! My grandson Rowan has been your rival since you were both tiny. He starts his journey today, too.`);
-  await say('Come and see me at my lab when you are ready. Your very own Wildling tale is about to begin!');
+  await say(`Rowan from next door sets out today as well. You two have been racing each other since you could walk.`);
+  await say('Come and find me at the lab when you are ready. Somebody there is waiting to meet you.');
   await tween(600, p => { INTRO.a = 1 - p; });
   await tween(300, p => { G.fade.a = p; });
   INTRO = null;
@@ -172,7 +173,7 @@ export async function evolveScene(m) {
   G.mode = 'evolve';
   EV = { show: from, white: false, glow: 0 };
   playMusic('isle');
-  await say(`What? ${nm(m)} is evolving!`);
+  await say(`${nm(m)} is starting to glow...`);
   hideDlg();
   let cancel = false, live = true;
   (async () => { while (live) { const k = await nextKey(); if (live && k === 'b') cancel = true; } })();
@@ -181,7 +182,7 @@ export async function evolveScene(m) {
   live = false;
   if (cancel) {
     EV.white = false; EV.show = from;
-    await say(`Huh? ${nm(m)} stopped evolving!`);
+    await say(`The glow fades. ${nm(m)} stays just as it is.`);
     EV = null;
     G.mode = 'world';
     return false;
@@ -195,7 +196,7 @@ export async function evolveScene(m) {
   await tween(500, p => { EV.glow = 1 - p; });
   cry(to);
   await jingle('evolve');
-  await say(`Congratulations! Your ${oldName} evolved into ${SPECIES[to].name}!`);
+  await say(`${oldName} has become ${SPECIES[to].name}!`);
   for (const id of learned) await learnMove(m, id);
   EV = null;
   G.mode = 'world';
@@ -244,8 +245,8 @@ export async function hallOfFame() {
   }
   HOF.all = true;
   S.hof.push({ date: new Date().toISOString().slice(0, 10), team: S.party.map(m => ({ sp: m.sp, level: m.level })) });
-  await say(`Congratulations, ${S.name}! You and your team have entered the Hall of Fame!`);
-  await say(`From this day on, you are the Champion of the Wildling League!`);
+  await say(`Your team's names are carved into the Hall of Fame, ${S.name}!`);
+  await say(`You are the new Champion of the Wildling League!`);
   await tween(600, p => { G.fade.a = p; });
   HOF = null;
 }

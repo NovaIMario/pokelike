@@ -382,7 +382,7 @@ export function drawTile(c, m, x, y, px, py, t = 0) {
       c.fillStyle = '#aab4c4'; c.fillRect(px + 1, py + 20, T - 2, 3);
       for (let i = 0; i < 3; i++) {
         const lit = Math.floor(t / 300 + i + x) % 4 === 0;
-        c.fillStyle = lit ? '#ff7aa0' : '#e04848'; ell(c, px + 8 + i * 8, py + 13, 3, 3);
+        c.fillStyle = lit ? '#a8f0d4' : '#3fb08c'; ell(c, px + 8 + i * 8, py + 13, 3, 3);
         c.fillStyle = '#ffffff'; c.fillRect(px + 7 + i * 8, py + 11, 2, 2);
       }
       break;
@@ -391,18 +391,19 @@ export function drawTile(c, m, x, y, px, py, t = 0) {
   }
 }
 
-/** Signs over special doors: a red cross for the Heal Center, MART, and the Trial Hall emblem. */
+/** Signs over special doors: a heart for the Heal Center, SHOP, and the Trial Hall emblem. */
 function doorLabels(c, m) {
   for (const [k, type] of Object.entries(m.labels || {})) {
     const [dx, dy] = k.split(',').map(Number);
     const lx = dx * T + 16, ly = dy * T - 12;
     c.save();
     if (type === 'heal') {
-      c.fillStyle = '#ffffff'; rr(c, lx - 10, ly - 10, 20, 20, 4); c.fill(); c.strokeStyle = '#c83a3a'; c.lineWidth = 2; c.stroke();
-      c.fillStyle = '#e04848'; c.fillRect(lx - 2, ly - 7, 4, 14); c.fillRect(lx - 7, ly - 2, 14, 4);
+      c.fillStyle = '#3f9a6a'; rr(c, lx - 10, ly - 10, 20, 20, 4); c.fill(); c.strokeStyle = '#ffffff'; c.lineWidth = 2; c.stroke();
+      c.fillStyle = '#ffffff'; ell(c, lx - 3, ly - 2, 3.4, 3.4); ell(c, lx + 3, ly - 2, 3.4, 3.4);
+      c.beginPath(); c.moveTo(lx - 6.2, ly - 0.8); c.lineTo(lx, ly + 6.5); c.lineTo(lx + 6.2, ly - 0.8); c.closePath(); c.fill();
     } else if (type === 'mart') {
-      c.fillStyle = '#ffffff'; rr(c, lx - 24, ly - 8, 48, 16, 4); c.fill(); c.strokeStyle = '#355fa8'; c.lineWidth = 2; c.stroke();
-      c.fillStyle = '#355fa8'; c.font = '8px "Press Start 2P", monospace'; c.textAlign = 'center'; c.fillText('MART', lx, ly + 4);
+      c.fillStyle = '#fff6e4'; rr(c, lx - 24, ly - 8, 48, 16, 4); c.fill(); c.strokeStyle = '#b8742a'; c.lineWidth = 2; c.stroke();
+      c.fillStyle = '#9a5a1c'; c.font = '8px "Press Start 2P", monospace'; c.textAlign = 'center'; c.fillText('SHOP', lx, ly + 4);
     } else if (type === 'hall') {
       c.fillStyle = '#f0d040'; c.beginPath(); c.moveTo(lx, ly - 11); c.lineTo(lx + 10, ly - 4); c.lineTo(lx + 7, ly + 9); c.lineTo(lx - 7, ly + 9); c.lineTo(lx - 10, ly - 4); c.closePath(); c.fill();
       c.strokeStyle = '#8a6a10'; c.lineWidth = 2; c.stroke();

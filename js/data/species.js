@@ -282,7 +282,7 @@ export const SPECIES = {
     look: { body: '#ff9ab0', belly: '#ffe8ee', accent: '#ff5a7a', w: .9, h: .8, feats: ['coral', 'gem'], cheeks: '#ffffff' },
   },
 
-  // ---------------- Victory Road ----------------
+  // ---------------- Proving Ridge ----------------
   grumbull: {
     name: 'Grumbull', types: ['Normal', 'Brawl'], base: { hp: 95, atk: 100, def: 85, spd: 60 }, yield: 180, catch: .2, trait: 'menace',
     learn: [[1, 'tackle'], [1, 'leer'], [8, 'quickjab'], [14, 'focus'], [20, 'brickfist'], [26, 'bodyslam'], [32, 'headcharge'], [40, 'haymaker']],

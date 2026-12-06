@@ -8,7 +8,7 @@ import { G, run, firstAlive, itemCount } from './state.js';
 import { held, isRunning, say, ask, sleep, tween } from '../ui.js';
 import { playMusic, sfx } from '../audio.js';
 import { buildLayer, drawTile, drawWindowGlow } from '../render/tiles.js';
-import { drawPerson, drawItemBall, drawEmote, drawRod, drawOrb, PLAYER_LOOKS } from '../render/people.js';
+import { drawPerson, drawItemBall, drawEmote, drawRod, drawOrb, ORB_TINT, PLAYER_LOOKS } from '../render/people.js';
 import { drawCreature } from '../render/creatures.js';
 import { rustle, drawFx } from '../render/fx.js';
 import { TILE, W, H, text, rr, ell, clamp, lerp } from '../render/gfx.js';
@@ -337,13 +337,13 @@ async function fish() {
     P.emote = '!';
     await sleep(600);
     P.emote = null;
-    await say('Oh! Something bit!');
+    await say('Something is tugging on the line!');
     P.fishing = null;
     const row = weighted(G.rng, m.fish.map(r => [r, r[3]]));
     await wildBattle([row[0], randInt(G.rng, row[1], row[2])], true);
   } else {
     P.fishing = null;
-    await say(m.fish ? 'Not even a nibble...' : 'Nothing seems to live in this water.');
+    await say(m.fish ? 'Nothing is biting...' : 'Nothing seems to live in this water.');
   }
 }
 
@@ -374,11 +374,11 @@ function interact() {
   if (m.starterTable && fy === m.starterTable.y && m.starterTable.xs.includes(fx)) return run(() => story.starterTable(fx));
   if (ch === '~') {
     return run(async () => {
-      if (itemCount('rod')) { if (await ask('The water looks deep. Use the Old Rod?')) await fish(); }
-      else await say('The water is deep and blue.');
+      if (itemCount('rod')) { if (await ask('The water looks deep. Cast a line?')) await fish(); }
+      else await say('The water is too deep to wade into.');
     });
   }
-  const flavour = { Q: 'Books about Wildlings fill every shelf.', $: 'Shelves packed with supplies for trainers.', H: 'A machine that restores Wildlings to full health.', Y: 'A potted plant. Someone waters it every day.' }[ch];
+  const flavour = { Q: 'Field notes and sketches of Wildlings, stacked to the ceiling.', $: 'Shelves packed with supplies for trainers.', H: 'A machine that restores Wildlings to full health.', Y: 'A potted plant. Someone waters it every day.' }[ch];
   if (flavour) run(() => say(flavour));
   void S;
 }
@@ -442,7 +442,7 @@ export function renderWorld(c, t) {
   // starter orbs on the lab table
   if (m.starterTable) story.starterOrbs().forEach(x => drawOrb(c, x * TILE - ox + 16, m.starterTable.y * TILE - oy + 14, 7));
   // the healing machine at work
-  if (healFx.n && S.map === 'heal') for (let i = 0; i < healFx.n; i++) drawOrb(c, (5 + (i % 2)) * TILE - ox + 10 + Math.floor(i / 2) * 6, TILE - oy + 12, 4, 0, Math.floor(t / 150) % 2 ? '#ff7aa0' : '#e04848');
+  if (healFx.n && S.map === 'heal') for (let i = 0; i < healFx.n; i++) drawOrb(c, (5 + (i % 2)) * TILE - ox + 10 + Math.floor(i / 2) * 6, TILE - oy + 12, 4, 0, Math.floor(t / 150) % 2 ? '#a8f0d4' : ORB_TINT);
   for (const it of m.items || []) if (!S.flags[it.id]) drawItemBall(c, it.x * TILE - ox, it.y * TILE - oy, t);
 
   const ents = [];

@@ -178,7 +178,7 @@ test('the story gates hold: each badge opens the next area', () => {
   assert.ok(!b1.has('embercave'), 'Ember Cave needs the Tide Badge');
   const b2 = mapsIn(explore({ starter: true, juniper: true, marlo: true }));
   for (const id of ['embercave', 'cragtop']) assert.ok(b2.has(id));
-  assert.ok(!b2.has('victory'), 'Victory Road needs all three badges');
+  assert.ok(!b2.has('victory'), 'Proving Ridge needs all three badges');
   const b3 = mapsIn(explore({ starter: true, juniper: true, marlo: true, vesta: true }));
   for (const id of ['victory', 'league']) assert.ok(b3.has(id));
 });

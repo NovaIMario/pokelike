@@ -6,11 +6,13 @@ Isle for the post-game.
 
 **Play it:** https://novaimario.github.io/pokelike/
 
+![A wild battle: a Capture Orb flies towards Breezel, with Cindercub on the near side](docs/hero.png)
+
 ## What's in it
 
 - **48 Wildlings** across 12 types, with 82 moves, 19 traits and evolutions. Every creature is drawn
   procedurally on the canvas and has its own cry.
-- **21 maps**: towns, routes, a forest, a volcanic cave, a snowy peak, Victory Road, the League and an
+- **21 maps**: towns, routes, a forest, a volcanic cave, a snowy peak, Proving Ridge, the League and an
   island, with doors, ledges, tall grass, fishing spots and hidden items.
 - **41 trainers** who challenge you when you walk into their line of sight, including three Trial
   Leaders, your rival Rowan (who always picks the starter that beats yours) and a Champion rematch.

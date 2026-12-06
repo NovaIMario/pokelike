@@ -42,13 +42,13 @@ export const MAPS = {
       'TggggggggggggggggggggggT',
       'TTTTTTTTTTTTTTTTTTTTTTTT',
     ],
-    links: [{ dir: 'up', to: 'route1', offset: -1, need: 'starter', msg: "Kid: Wait! Wild Wildlings live in the tall grass.\nGet a partner from Prof. Hazel's lab first!" }],
+    links: [{ dir: 'up', to: 'route1', offset: -1, need: 'starter', msg: "Kid: Into the long grass with no Wildling?\nGo and see Prof. Hazel at the lab first!" }],
     doors: { '5,4': { to: 'home' }, '18,4': { to: 'lab' }, '17,10': { to: 'house_maple' } },
     signs: { '10,7': "MAPLEFORD TOWN\nWhere every journey begins.\nNorth: Route 1 to Fernhollow" },
     npcs: [
       { id: 'mkid', x: 14, y: 7, dir: 'left', name: 'Kid', look: { shirt: '#5ab55a', hair: '#222', pants: '#334' }, wander: 2,
         text: ['I want a Wildling of my own! Prof. Hazel says I have to wait till I\'m older.'],
-        champText: ['You\'re the CHAMPION?! Whoa!', 'My grandpa says a legendary Wildling waits at the shrine on Victory Road... but only for a true Champion.'] },
+        champText: ['You\'re the CHAMPION?! Whoa!', 'My grandpa says a legendary Wildling waits at the shrine on Proving Ridge... but only for a true Champion.'] },
       { id: 'mgran', x: 6, y: 12, dir: 'up', name: 'Gran', look: { shirt: '#9a7ab0', hair: '#dddddd', pants: '#555', dress: true },
         text: ['Wildlings that are asleep or frozen are much easier to catch.', 'Weaken them first, but don\'t knock them out!'] },
       { id: 'mfisher', x: 9, y: 9, dir: 'left', name: 'Angler', look: { shirt: '#5a8a5a', hair: '#6a4a2a', pants: '#3a4a3a', hat: '#c8a060' },
@@ -92,7 +92,7 @@ export const MAPS = {
         text: ['Wildlings love tall grass. Weaken one, then throw a Capture Orb!', 'Water beats Fire, Fire beats Grass, Grass beats Water... and that\'s just the start.'],
         champText: ['You became Champion! I always knew you had it in you.'] },
       { id: 'rival_lab', x: 9, y: 5, dir: 'left', name: 'Rowan', look: RIVAL_LOOK, hideIf: 'rival1',
-        text: ['Gramps... I mean, Prof. Hazel said I could pick right after you.'] },
+        text: ['Prof. Hazel says you get first pick. Hurry up and choose!'] },
       { id: 'aide', x: 2, y: 7, dir: 'right', name: 'Lab Aide', look: { shirt: '#ffffff', hair: '#3a3a6a', pants: '#3a3a3a', coat: true }, wander: 1,
         text: ['Press X to open your menu. The Field Guide records every Wildling you see and catch.', 'Each species has a trait. Check them on the summary screen!'] },
     ],
@@ -118,7 +118,7 @@ export const MAPS = {
     ],
   },
   mart: {
-    name: 'Mart', base: 'J', music: 'heal', inside: true, entry: [5, 7],
+    name: 'Supply Shop', base: 'J', music: 'heal', inside: true, entry: [5, 7],
     rows: [
       'WWWWWWWWWWWW',
       'W$$$$WW$$$$W',
@@ -140,7 +140,7 @@ export const MAPS = {
     name: 'Mapleford', base: 'I', music: 'home', inside: true, entry: [3, 5], rows: HOUSE,
     npcs: [
       { id: 'hm_dad', x: 6, y: 3, dir: 'left', name: 'Neighbour', look: { shirt: '#c8a040', hair: '#4a3a2a', pants: '#3a3a4a' },
-        text: ['Status problems wear off after battle? Nope! Burns and poison stay until you heal.', 'A Remedy from the Mart cures them all.'] },
+        text: ['Status problems wear off after battle? Nope! Burns and poison stay until you heal.', 'A Remedy from the Supply Shop cures them all.'] },
     ],
   },
 
@@ -182,7 +182,7 @@ export const MAPS = {
         pre: ['Hey! Our eyes met. That means we battle!'], lose: 'Aww, no way!', after: ['I need to train more in the tall grass...'] },
       { id: 'mei', x: 6, y: 7, dir: 'right', sight: 4, name: 'Picnicker Mei', look: { shirt: '#e86aa8', hair: '#c0642a', pants: '#553', dress: true },
         team: [['mosslug', 6], ['sparkit', 7]], prize: 220,
-        pre: ['My Wildlings are cuter AND stronger. Let me show you!'], lose: 'Cute AND strong... just like yours.', after: ['Have you tried the Mart in Fernhollow? Potions save lives!'] },
+        pre: ['My Wildlings are cuter AND stronger. Let me show you!'], lose: 'Cute AND strong... just like yours.', after: ['Have you tried the Supply Shop in Fernhollow? Potions save lives!'] },
       { id: 'tobi', x: 14, y: 3, dir: 'down', sight: 3, name: 'Bug Catcher Tobi', look: { shirt: '#8ac84a', hair: '#3a2a1a', pants: '#4a4a2a', hat: '#f0e060' },
         team: [['stingerling', 7], ['stingerling', 8]], prize: 240,
         pre: ['I caught these in Whisperwood! Wanna see?'], lose: 'My bugs got squished!', after: ['Whisperwood is east of Fernhollow. Loads of bugs there!'] },
@@ -357,7 +357,7 @@ export const MAPS = {
         lose: 'Rowan: What?! I trained so hard...', after: [] },
       { id: 'dale', x: 13, y: 9, dir: 'up', sight: 3, name: 'Fisher Dale', look: { shirt: '#5a8a5a', hair: '#6a4a2a', pants: '#3a4a3a', hat: '#c8a060' },
         team: [['finnow', 12], ['finnow', 13], ['finnow', 14], ['shellop', 15]], prize: 450,
-        pre: ['I fish all day on this pier. Want to see my catch?'], lose: 'The big one got away again...', after: ['Get an Old Rod in Port Seabreeze, then face the water and use it.'] },
+        pre: ['I fish all day on this pier. Want to see my catch?'], lose: 'The big one got away again...', after: ['Get a Fishing Rod in Port Seabreeze, then face the water and use it.'] },
       { id: 'sol', x: 6, y: 9, dir: 'right', sight: 4, name: 'Beachcomber Sol', look: { shirt: '#f0c040', hair: '#8a5a2a', pants: '#3a8ad0' },
         team: [['dunelet', 14], ['shellop', 15]], prize: 520,
         pre: ['Finders keepers on this beach! Battle me for it!'], lose: 'You found my weak spot.', after: ['Shells wash up here all the time. Sometimes there\'s a Shellop inside!'] },
@@ -418,7 +418,7 @@ export const MAPS = {
     name: 'Port Seabreeze', base: 'I', music: 'home', inside: true, entry: [3, 5], rows: HOUSE,
     npcs: [
       { id: 'rodguy', x: 5, y: 3, dir: 'left', name: 'Old Salt', look: { shirt: '#2a5a8a', hair: '#dddddd', pants: '#2a2a3a', hat: '#c8a060' },
-        gift: { rod: 1 }, text: ['You look like an angler! Here, take my Old Rod.', 'Face any water, open your Bag and use it.'],
+        gift: { rod: 1 }, text: ['You have the look of someone who likes to fish. Here, take my spare rod.', 'Face any water, open your Bag and use it.'],
         after: ['Finnow are weak, but raise one to level 20 and you\'ll get the shock of your life.'] },
     ],
   },
@@ -552,7 +552,7 @@ export const MAPS = {
         team: [['craggon', 27], ['voltdrake', 27], ['sandmaw', 28], ['crystalor', 30]], prize: 3000,
         pre: ['So, you climbed all the way up here.', 'I am Vesta, guardian of Cragtop Peak. My Wildlings are as unyielding as the mountain itself!', 'Show me your strength!'],
         lose: 'Remarkable... the mountain bows to you.',
-        after: ['The gate north leads to Victory Road and the Wildling League.', 'The Four Wardens are on another level. Train hard!'] },
+        after: ['The gate north leads to Proving Ridge and the Wildling League.', 'The Four Wardens are on another level. Train hard!'] },
       { id: 'kael', x: 6, y: 6, dir: 'right', sight: 4, name: 'Hall Trainer Kael', look: HALL('#6a4a8a'),
         team: [['pebblor', 24], ['voltdrake', 24]], prize: 1000,
         pre: ['Halt! You must defeat Vesta\'s students before facing her!'], lose: 'Solid as a pebble... not a boulder.', after: ['Vesta\'s Crystalor is no joke. Bring Water, Brawl or Fire!'] },
@@ -571,9 +571,9 @@ export const MAPS = {
     ],
   },
 
-  // ================= Victory Road =================
+  // ================= Proving Ridge =================
   victory: {
-    name: 'Victory Road', base: 'm', music: 'victory', outdoor: true,
+    name: 'Proving Ridge', base: 'm', music: 'victory', outdoor: true,
     rows: [
       'cccccccccc..cccccccccccc',
       'cmmmmmcccm..mcccmmmmmmmc',
@@ -591,7 +591,7 @@ export const MAPS = {
       'cccccccccc..cccccccccccc',
     ],
     links: [{ dir: 'down', to: 'cragtop', offset: 0 }, { dir: 'up', to: 'league', offset: -1 }],
-    doors: { '9,9': { to: 'heal', label: 'Victory Road' } },
+    doors: { '9,9': { to: 'heal', label: 'Proving Ridge' } },
     labels: { '9,9': 'heal' },
     items: [{ id: 'vr_hyper', x: 22, y: 1, item: 'hyper', n: 2 }, { id: 'vr_prime', x: 1, y: 6, item: 'primeorb', n: 2 }],
     wild: { ',': [['craggon', 29, 32, 14], ['galeon', 29, 32, 12], ['nibblord', 29, 32, 10], ['duskwing', 30, 33, 10], ['magmaul', 30, 33, 10], ['sandmaw', 30, 33, 10], ['glacilynx', 30, 33, 8], ['pummelox', 30, 33, 8], ['toxitoad', 30, 33, 9], ['grumbull', 31, 34, 9]] },
@@ -601,7 +601,7 @@ export const MAPS = {
         lose: 'Rowan: ...You really are the best. Go on. Win it for Mapleford.', after: [] },
       { id: 'cole', x: 18, y: 4, dir: 'left', sight: 5, name: 'Veteran Cole', look: { shirt: '#3a5a3a', hair: '#bbb', pants: '#2a2a2a', hat: '#3a5a3a' },
         team: [['galeon', 31], ['craggon', 32]], prize: 1500,
-        pre: ['Victory Road weeds out the weak. Let\'s see if you belong!'], lose: 'You belong, kid.', after: ['The League is just north. There\'s no Heal Center inside. Stock up!'] },
+        pre: ['Proving Ridge weeds out the weak. Let\'s see if you belong!'], lose: 'You belong, kid.', after: ['The League is just north. There\'s no Heal Center inside. Stock up!'] },
       { id: 'lyra', x: 4, y: 3, dir: 'right', sight: 4, name: 'Ace Lyra', look: { shirt: '#d04a8a', hair: '#2a1a4a', pants: '#2a2a3a', dress: true },
         team: [['shellop', 31], ['cinderwisp', 31], ['mossaur', 32]], prize: 1500,
         pre: ['I\'m going to be Champion one day. You\'re just practice!'], lose: 'Maybe YOU will be Champion...', after: ['They say a legendary Wildling once rested at the shrine in the corner.'] },

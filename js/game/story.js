@@ -72,15 +72,15 @@ async function heal(n) {
     return;
   }
   const d = currentDoor(), place = d && d.label ? d.label + ' ' : '';
-  if (!S.party.length) return say(speak(n, `Welcome to the ${place}Heal Center! Come back once you have a Wildling of your own.`));
-  if (!(await ask(speak(n, `Welcome to the ${place}Heal Center! Shall I restore your Wildlings to full health?`)))) return say(speak(n, 'We hope to see you again!'));
-  await say(speak(n, "OK, I'll take your Wildlings for a few seconds."), { auto: 700 });
+  if (!S.party.length) return say(speak(n, `Hello! This is the ${place}Heal Center. We'll be glad to help once you have a Wildling with you.`));
+  if (!(await ask(speak(n, `Hello! This is the ${place}Heal Center. Shall I patch up your team?`)))) return say(speak(n, 'Take care out there!'));
+  await say(speak(n, "Let's have them, then. This won't take a moment."), { auto: 700 });
   for (let i = 1; i <= Math.min(6, S.party.length); i++) { healFx.n = i; sfx('shake'); await sleep(180); }
   healParty();
   await jingle('heal');
   healFx.n = 0;
   S.lastHeal = { map: S.map, x: P.x, y: P.y, dir: P.dir, ret: S.ret.map(r => ({ ...r })) };
-  await say(speak(n, 'Thank you for waiting. Your Wildlings are fighting fit! We hope to see you again.'));
+  await say(speak(n, 'All done! Rested, fed and raring to go. Take care out there!'));
 }
 
 /** Out of usable Wildlings: lose half your money and wake up at the last place you healed. */
@@ -88,7 +88,7 @@ export async function whiteout() {
   const S = G.S;
   const lost = Math.floor(S.money / 2);
   S.money -= lost;
-  await say(lost ? `You panicked and dropped ₽${lost}...` : 'You panicked...');
+  await say(lost ? `You scrambled to safety, dropping $${lost} on the way...` : 'You scrambled to safety...');
   await say('Everything went dark...');
   G.mode = 'world';
   await tween(500, p => { G.fade.a = p; G.fade.c = '#000'; });
@@ -205,7 +205,7 @@ async function chooseStarter(sp) {
   // the rival takes the starter that beats yours
   const rp = RIVAL_PICK[sp], rn = MAPS.lab.npcs.find(n => n.id === 'rival_lab');
   const st = npcState(rn);
-  await say(`Rowan: Then I'll take this one! ${spName(rp)}, you're with me!`);
+  await say(`Rowan: Then I pick ${spName(rp)}! It's way tougher than yours.`);
   const rx = MAPS.lab.starterTable.xs[STARTERS.indexOf(rp)];
   while (st.x > rx) await npcStep(rn, 'left');
   while (st.x < rx) await npcStep(rn, 'right');
@@ -213,24 +213,24 @@ async function chooseStarter(sp) {
   await sleep(250);
   S.flags.rivalPicked = true;
   markSeen(rp);
-  await say(`Rowan received ${spName(rp)}!`);
+  await say(`Rowan scoops up ${spName(rp)}!`);
   await approach(rn);
-  await say("Rowan: Wait! Let's check out our Wildlings. Come on, I'll take you on!");
+  await say('Rowan: Hold on! First battle, right here. Winner gets bragging rights forever!');
   // a fresh starter only knows its first two moves, and Rowan battles on instinct
   const rookie = makeMon(rp, 5, r, { genes: 8, moves: SPECIES[rp].learn.filter(([l]) => l <= 1).map(([, id]) => id) });
   await encounterFlash('rival');
-  const res = await battle({ team: [rookie], name: 'Rowan', look: RIVAL_LOOK, skill: 0, prize: 300, lose: 'Rowan: What? I picked the wrong Wildling!', music: 'rival', bg: 'hall' });
+  const res = await battle({ team: [rookie], name: 'Rowan', look: RIVAL_LOOK, skill: 0, prize: 300, lose: 'Rowan: No way! That was just a warm-up!', music: 'rival', bg: 'hall' });
   G.blinds = 0;
   G.mode = 'world';
   playMusic('home');
   healParty();
-  if (res === 'lose') await say("Rowan: Yeah! Am I great or what? ...Don't worry, Gramps healed your Wildling.");
-  await say("Rowan: Gramps! I'll train my Wildling till it's unbeatable. See you later, slowpoke!");
+  if (res === 'lose') await say("Rowan: Ha! First win's mine! ...Don't worry, the prof patched your Wildling up.");
+  await say("Rowan: I'm off! First one to the League wins. Try to keep up!");
   // Rowan leaves through the mat
   await tween(500, p => { st.alpha = 1 - p; });
   S.flags.rival1 = true;
   st.alpha = 1;
-  await say('Prof. Hazel: That boy... Well! Take these with you on your journey.');
+  await say('Prof. Hazel: Always in a hurry, that one. Here, these will help on the road.');
   addItem('orb', 5); addItem('potion', 3);
   S.flags.guide = true;
   jingle('item');

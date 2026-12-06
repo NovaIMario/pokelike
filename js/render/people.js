@@ -1,4 +1,4 @@
-// People, item balls, speech bubbles and the fishing line.
+// People, orbs, speech bubbles and the fishing line.
 import { ell, rr, shade } from './gfx.js';
 
 export const PLAYER_LOOKS = [
@@ -80,20 +80,37 @@ export function drawItemBall(c, x, y, t) {
   drawOrb(c, cx, cy, 8);
 }
 
-/** An orb icon centred at (x, y) with radius r. open: 0..1 opens the top half. */
-export function drawOrb(c, x, y, r, open = 0, tint = '#e04848') {
+/** The glass of a Capture Orb. Sure Orbs are blue and Prime Orbs gold. */
+export const ORB_TINT = '#3fb08c';
+
+/**
+ * An orb centred at (x, y) with radius r: a seed of tinted glass under a woven cap with a sprout
+ * on top. open: 0..1 lifts the cap on its hinge.
+ */
+export function drawOrb(c, x, y, r, open = 0, tint = ORB_TINT) {
+  const lw = Math.max(1, r / 6);
   c.save();
   c.translate(x, y);
-  c.lineWidth = Math.max(1, r / 6); c.strokeStyle = '#222';
-  // bottom half
-  c.fillStyle = '#f4f4f4'; c.beginPath(); c.arc(0, 0, r, 0, Math.PI); c.closePath(); c.fill(); c.stroke();
-  // top half (can swing open)
-  c.save(); c.translate(-r, 0); c.rotate(-open * 1.2); c.translate(r, 0);
-  c.fillStyle = tint; c.beginPath(); c.arc(0, 0, r, Math.PI, 0); c.closePath(); c.fill(); c.stroke();
-  c.fillStyle = 'rgba(255,255,255,.45)'; ell(c, -r * 0.4, -r * 0.5, r * 0.25, r * 0.15);
+  c.lineWidth = lw; c.strokeStyle = '#2b2118';
+  // the glass seed, a little taller than it is wide
+  c.fillStyle = tint;
+  c.beginPath(); c.ellipse(0, r * 0.1, r * 0.92, r, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+  c.fillStyle = 'rgba(255,255,255,.55)'; ell(c, -r * 0.4, r * 0.32, r * 0.17, r * 0.3);
+  // the cap, hinged at its left edge
+  c.save(); c.translate(-r, -r * 0.15); c.rotate(-open * 1.2); c.translate(r, r * 0.15);
+  c.fillStyle = '#9a6a35';
+  c.beginPath(); c.moveTo(-r * 1.04, -r * 0.15);
+  c.bezierCurveTo(-r * 1.02, -r * 1.25, r * 1.02, -r * 1.25, r * 1.04, -r * 0.15);
+  c.closePath(); c.fill(); c.stroke();
+  if (r >= 6) {
+    // the weave
+    c.strokeStyle = 'rgba(60,35,12,.6)'; c.lineWidth = Math.max(1, r / 10);
+    for (const k of [-0.5, 0, 0.5]) { c.beginPath(); c.moveTo(r * (k - 0.17), -r * 0.24); c.lineTo(r * (k + 0.17), -r * 0.74); c.stroke(); }
+  }
+  // the sprout
+  c.fillStyle = '#62b84c'; c.strokeStyle = '#2b2118'; c.lineWidth = lw;
+  c.beginPath(); c.ellipse(r * 0.3, -r * 1.02, r * 0.36, r * 0.17, -0.5, 0, Math.PI * 2); c.fill(); c.stroke();
   c.restore();
-  c.fillStyle = '#222'; c.fillRect(-r, -r * 0.1, r * 2, r * 0.2);
-  c.fillStyle = '#fff'; c.beginPath(); c.arc(0, 0, r * 0.32, 0, Math.PI * 2); c.fill(); c.stroke();
   c.restore();
 }
 
